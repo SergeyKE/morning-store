@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="270" viewBox="0 0 1060 270">
+<rect width="1060" height="270" rx="18" fill="#102635"/>
+<path d="M224 135h40m231 0h40m218 0h25V72h26m-26 63v63h26" fill="none" stroke="#61ddc2" stroke-width="3"/>
+<path fill="#61ddc2" d="M264 135l-10 -6v12z M535 135l-10 -6v12z M804 72l-10 -6v12z M804 198l-10 -6v12z"/>
+<g font-family="Arial, sans-serif">
+<g transform="translate(24 79)">
+<rect width="200" height="112" rx="11" fill="#f1f7fa"/>
+<text x="15" y="32" fill="#14675f" font-size="18" font-weight="bold">01  Выгрузка</text>
+<text x="15" y="64" fill="#102635" font-size="17">sales.csv</text>
+<text x="15" y="89" fill="#102635" font-size="17">12 товаров за 3 дня</text></g>
+<g transform="translate(264 79)">
+<rect width="231" height="112" rx="11" fill="#f1f7fa"/>
+<text x="15" y="32" fill="#14675f" font-size="18" font-weight="bold">02  Проверка</text>
+<text x="15" y="64" fill="#102635" font-size="17">Python считает</text>
+<text x="15" y="89" fill="#102635" font-size="17">запас, ДРР и спад</text></g>
+<g transform="translate(535 79)">
+<rect width="218" height="112" rx="11" fill="#f1f7fa"/>
+<text x="15" y="32" fill="#14675f" font-size="18" font-weight="bold">03  Приоритет</text>
+<text x="15" y="64" fill="#102635" font-size="17">1-NN по примерам</text>
+<text x="15" y="89" fill="#102635" font-size="17">из cases.csv</text></g>
+<g transform="translate(804 16)">
+<rect width="233" height="112" rx="11" fill="#f1f7fa"/>
+<text x="15" y="32" fill="#14675f" font-size="18" font-weight="bold">04  Файл на диске</text>
+<text x="15" y="64" fill="#102635" font-size="17">reports/ДАТА.txt</text>
+<text x="15" y="89" fill="#102635" font-size="17">Все отклонения</text></g>
+<g transform="translate(804 142)">
+<rect width="233" height="112" rx="11" fill="#adf3db"/>
+<text x="15" y="32" fill="#14675f" font-size="18" font-weight="bold">05  Telegram</text>
+<text x="15" y="64" fill="#102635" font-size="17">Только с --send</text>
+<text x="15" y="89" fill="#102635" font-size="17">До 5 товаров</text></g>
+</g></svg>
