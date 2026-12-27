@@ -130,22 +130,32 @@ def telegram(token, method, params):
 
 
 def private_chat(token):
-    code = secrets.token_hex(5)
+    code = secrets.token_hex(12)
     input(f"Отправьте боту в личку код {code} и нажмите Enter здесь. ")
     updates = telegram(token, "getUpdates", {"timeout": 2})
     for update in reversed(updates):
         msg = update.get("message", {})
-        if msg.get("text") == code and msg["chat"]["type"] == "private":
+        if (msg.get("text") == code and msg["chat"]["type"] == "private"
+                and msg.get("from", {}).get("id") == msg["chat"]["id"]):
             return str(msg["chat"]["id"])
     raise ValueError("Код не найден. Используйте отдельного бота без webhook или укажите chat_id.")
 
 
 def send(text, token, chat):
-    if not re.fullmatch(r"-?\d+", chat):
-        raise ValueError("Нужен числовой chat_id")
-    receipt = telegram(token, "sendMessage", {"chat_id": chat, "text": text})
-    if not receipt or not receipt.get("message_id"):
+    if not re.fullmatch(r"[1-9][0-9]*", chat):
+        raise ValueError("Разрешён только личный чат")
+    receipt = telegram(token, "sendMessage", {"chat_id": chat, "text": text, "protect_content": True})
+    if (not receipt or not receipt.get("message_id") or receipt.get("chat", {}).get("type") != "private"
+            or str(receipt["chat"]["id"]) != chat):
         raise ValueError("Telegram не подтвердил отправку")
+
+
+def save_report(path):
+    day, full, short = report(path)
+    folder = ROOT / "reports"
+    folder.mkdir(exist_ok=True)
+    (folder / f"{day}.txt").write_text(full + "\n", encoding="utf-8")
+    return short
 
 
 def main():
@@ -153,11 +163,8 @@ def main():
     parser.add_argument("csv", type=Path, nargs="?", default=ROOT / "sales.csv")
     parser.add_argument("--send", action="store_true", help="отправить в Telegram")
     args = parser.parse_args()
-    day, full, short = report(args.csv)
-    folder = ROOT / "reports"
-    folder.mkdir(exist_ok=True)
-    (folder / f"{day}.txt").write_text(full + "\n", encoding="utf-8")
-    print(short)
+    short = save_report(args.csv)
+    print(short, flush=True)
     if args.send:
         token = os.getenv("TELEGRAM_BOT_TOKEN") or getpass("Токен бота: ")
         chat = os.getenv("TELEGRAM_CHAT_ID") or private_chat(token.strip())

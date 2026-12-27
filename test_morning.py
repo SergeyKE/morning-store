@@ -71,10 +71,10 @@ class StoreTest(unittest.TestCase):
         self.assertIn("Ещё 7", short)
 
     def test_telegram_demo(self):
-        updates = [{"message": {"text": "abc", "chat": {"type": "private", "id": 42}}},
+        updates = [{"message": {"text": "abc", "from": {"id": 42}, "chat": {"type": "private", "id": 42}}},
                    {"message": {"text": "other", "chat": {"type": "private", "id": 43}}}]
         replies = [io.BytesIO(json.dumps(dict(ok=True, result=r)).encode())
-                   for r in (updates, {"message_id": 1})]
+                   for r in (updates, {"message_id": 1, "chat": {"type": "private", "id": 42}})]
         with (patch.object(m, "ROOT", self.root), patch.object(sys, "argv", ["morning.py", "--send"]),
               patch.dict(m.os.environ, {"TELEGRAM_BOT_TOKEN": "123:fake"}, clear=True),
               patch("builtins.input", return_value=""), patch.object(m.secrets, "token_hex", return_value="abc"),
@@ -84,7 +84,25 @@ class StoreTest(unittest.TestCase):
         self.assertTrue(req.full_url.endswith("/sendMessage"))
         self.assertEqual(req.get_method(), "POST")
         saved = (self.root / "reports" / "2026-10-07.txt").read_text(encoding="utf-8").strip()
-        self.assertEqual(json.loads(req.data), {"chat_id": "42", "text": saved})
+        self.assertEqual(json.loads(req.data), {"chat_id": "42", "text": saved, "protect_content": True})
+
+    def test_strangers_cannot_request_report(self):
+        updates = [{"message": {"text": text, "from": {"id": 8}, "chat": {"type": kind, "id": chat}}}
+                   for text, kind, chat in [("/start", "private", 8), ("/report", "private", 8),
+                                            ("abc", "group", -5), ("abc", "private", 10)]]
+        with (patch("builtins.input", return_value=""), patch.object(m.secrets, "token_hex", return_value="abc"),
+              patch.object(m, "telegram", return_value=updates) as api):
+            with self.assertRaises(ValueError):
+                m.private_chat("123:fake")
+            with self.assertRaises(ValueError):
+                m.send("test", "123:fake", "-5")
+            api.assert_called_once_with("123:fake", "getUpdates", {"timeout": 2})
+
+    def test_fixed_recipient(self):
+        with patch.object(m, "telegram", return_value={"message_id": 1, "chat": {"type": "private", "id": 99}}) as api:
+            with self.assertRaises(ValueError):
+                m.send("test", "123:fake", "42")
+            self.assertEqual(api.call_args.args[2]["chat_id"], "42")
 
     def test_failed_delivery(self):
         for failure in (URLError("123:fake"), io.BytesIO(b'{"ok":false}')):
